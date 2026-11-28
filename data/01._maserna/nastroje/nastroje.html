@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Palpatius – Integrovaná aplikace</title>
+  <style>
+    /* ===============================
+       Sjednocený tmavý design a layout
+       =============================== */
+    :root {
+      --bg-main: #0d0d0d;
+      --bg-panel: #1a1a1a;
+      --bg-accent: #262626;
+      --text-main: #ffffff;
+      --text-muted: #b0b0b0;
+      --highlight: #facc15;
+      --focus: #00bcd4;
+      --green: #2e7d32;
+      --red: #d9534f;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-main);
+      color: var(--text-main);
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 1rem;
+    }
+
+    /* Skip link pro přístupnost */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+    }
+    .skip-link:focus {
+      left: 1rem;
+      top: 1rem;
+      background: #000;
+      color: #fff;
+      padding: 0.5rem;
+      z-index: 1000;
+    }
+
+    /* Základní rozvržení stránky */
+    .app-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .app-title {
+      font-size: 2.2rem;
+      margin: 0 0 0.5rem 0;
+      color: var(--highlight);
+    }
+
+    .app-subtitle {
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .main-layout {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    /* Hlavní panel – Kalendář */
+    .calendar-section {
+      background: var(--bg-panel);
+      padding: 1.5rem;
+      border-radius: 0.75rem;
+      border: 1px solid #333;
+    }
+
+    .calendar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .calendar-title {
+      margin: 0;
+      font-size: 1.5rem;
+    }
+
+    .calendar-controls {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--bg-accent);
+      color: var(--text-main);
+      border: 1px solid #444;
+      padding: 0.6rem 1rem;
+      cursor: pointer;
+      font-size: 1rem;
+      border-radius: 4px;
+      font-weight: bold;
+    }
+
+    .btn:hover, .btn:focus {
+      outline: 3px solid var(--focus);
+      background: #333;
+    }
+
+    .btn-secondary {
+      background: #333;
+    }
+
+    .btn-green {
+      background: var(--green);
+      color: #fff;
+    }
+    .btn-green:hover, .btn-green:focus {
+      background: #1b5e20;
+    }
+
+    .btn-red {
+      background: var(--red);
+      color: #fff;
+    }
+    .btn-red:hover, .btn-red:focus {
+      background: #c9302c;
+    }
+
+    .month-banner {
+      text-align: center;
+      margin-bottom: 1rem;
+    }
+
+    .month-label {
+      font-size: 1.8rem;
+      font-weight: bold;
+      margin: 0;
+      color: var(--highlight);
+    }
+
+    .weekdays, .grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 2px;
+    }
+
+    .weekday {
+      text-align: center;
+      padding: 0.5rem;
+      font-weight: bold;
+      color: var(--text-muted);
+    }
+
+    .day {
+      background: #000;
+      border: 1px solid #333;
+      min-height: 3.2rem;
+      font-size: 1.3rem;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .day:disabled {
+      background: #111;
+      border-color: #111;
+      cursor: default;
+    }
+
+    .day.today {
+      background: var(--highlight);
+      color: #000;
+      font-weight: bold;
+    }
+
+    .day:focus {
+      outline: 3px solid var(--focus);
+      z-index: 2;
+    }
+
+    .day-detail {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid #333;
+    }
+
+    .day-detail-title {
+      margin: 0 0 0.25rem 0;
+      color: var(--text-muted);
+    }
+
+    .day-detail-text {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin: 0;
+    }
+
+    /* Mřížka 3 podřízených aplikací */
+    .sub-apps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .sub-app-card {
+      background: var(--bg-panel);
+      padding: 1.25rem;
+      border-radius: 0.75rem;
+      border: 1px solid #333;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sub-app-card h2 {
+      font-size: 1.3rem;
+      margin-top: 0;
+      margin-bottom: 1rem;
+      color: var(--highlight);
+      border-bottom: 1px solid #333;
+      padding-bottom: 0.5rem;
+    }
+
+    /* Styl: Dechové cvičení */
+    .breath-box {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-grow: 1;
+    }
+
+    #breath-display {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: #fff;
+      margin: 1.5rem 0;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-accent);
+      border-radius: 6px;
+      border: 1px solid #444;
+    }
+
+    /* Styl: Rychlá poznámka */
+    .note-box {
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    textarea {
+      width: 100%;
+      height: 160px;
+      padding: 10px;
+      font-size: 1rem;
+      background: #000;
+      color: var(--text-main);
+      border: 1px solid #444;
+      border-radius: 4px;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    textarea:focus {
+      outline: 2px solid var(--focus);
+    }
+
+    .note-controls {
+      margin-top: 0.75rem;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    /* Styl: Náhodný tip */
+    .tip-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-grow: 1;
+    }
+
+    #tip-display {
+      background: var(--bg-accent);
+      border-left: 4px solid var(--highlight);
+      padding: 1rem;
+      margin-bottom: 1rem;
+      min-height: 120px;
+      border-radius: 0 6px 6px 0;
+    }
+
+    .tip-title {
+      font-weight: bold;
+      font-size: 1.1rem;
+      display: block;
+      margin-bottom: 0.5rem;
+      color: var(--highlight);
+    }
+
+    .tip-text {
+      font-size: 0.95rem;
+      line-height: 1.4;
+      white-space: pre-line;
+      color: var(--text-main);
+    }
+
+    .sr-only {
+      position: absolute;
+      left: -10000px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+    }
+
+.back-to-module-link {
+    display: inline-block;
+    margin-bottom: 1.5rem;
+    padding: 0.75rem 1.5rem;
+    background-color: #4a4a4a;
+    color: #fff;
+    text-decoration: none;
+    font-weight: bold;
+    border-radius: 0.5rem;
+    transition: background-color 0.2s ease;
+}
+
+.back-to-module-link:hover {
+    background-color: #6a6a6a;
+}
+
+.back-to-module-link:focus {
+    outline: 2px solid #facc15;
+    outline-offset: 2px;
+}
+  </style>
+</head>
+<body>
+
+<a href="../index.html"
+   class="back-to-module-link"
+   aria-label="Vrátit se zpět do Masérny">
+    ← Zpět do Masérny
+</a>
+
+  <a class="skip-link" href="#calendar">Přeskočit na kalendář</a>
+
+  <header class="app-header">
+    <h1 class="app-title">Palpatius Dashboard</h1>
+    <p class="app-subtitle">Kalendář, dechové cvičení, poznámky a tipy na jednom místě.</p>
+  </header>
+
+  <main class="main-layout">
+    <!-- HLAVNÍ ČÁST: KALENDÁŘ -->
+    <section class="calendar-section" aria-labelledby="calendarTitle" id="calendar">
+      <div class="calendar-top">
+        <h2 class="calendar-title" id="calendarTitle">Měsíční přehled</h2>
+
+        <nav class="calendar-controls" aria-label="Ovládání kalendáře">
+          <button type="button" id="prevMonthBtn" class="btn">Předchozí měsíc</button>
+          <button type="button" id="todayBtn" class="btn btn-secondary">Dnes</button>
+          <button type="button" id="nextMonthBtn" class="btn">Další měsíc</button>
+        </nav>
+      </div>
+
+      <div class="month-banner" aria-live="polite" aria-atomic="true">
+        <p class="month-label" id="monthLabel">načítám…</p>
+      </div>
+
+<!-- Hlavička dnů v týdnu (mimo mřížku tlačítkových dnů) -->
+      <div class="weekdays" aria-label="Dny v týdnu">
+        <div class="weekday" aria-label="Pondělí">Po</div>
+        <div class="weekday" aria-label="Úterý">Út</div>
+        <div class="weekday" aria-label="Středa">St</div>
+        <div class="weekday" aria-label="Čtvrtek">Čt</div>
+        <div class="weekday" aria-label="Pátek">Pá</div>
+        <div class="weekday" aria-label="Sobota">So</div>
+        <div class="weekday" aria-label="Neděle">Ne</div>
+      </div>
+
+      <!-- Mřížka pouze pro 42 tlačítkových dnů -->
+      <div id="calendarGrid" class="grid" role="grid" aria-label="Dny v měsíci">
+        <!-- 42 buněk pro dny -->
+        <button type="button" class="day" data-index="0" aria-label="Den" tabindex="0"></button>
+        <button type="button" class="day" data-index="1" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="2" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="3" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="4" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="5" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="6" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="7" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="8" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="9" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="10" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="11" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="12" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="13" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="14" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="15" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="16" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="17" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="18" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="19" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="20" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="21" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="22" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="23" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="24" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="25" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="26" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="27" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="28" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="29" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="30" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="31" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="32" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="33" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="34" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="35" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="36" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="37" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="38" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="39" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="40" aria-label="Den" tabindex="-1"></button>
+        <button type="button" class="day" data-index="41" aria-label="Den" tabindex="-1"></button>
+      </div>
+
+      <p id="srStatus" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+
+      <section class="day-detail" aria-labelledby="dayDetailTitle">
+        <h3 id="dayDetailTitle" class="day-detail-title">Vybraný den</h3>
+        <p id="selectedDateText" class="day-detail-text">Nevybráno.</p>
+      </section>
+    </section>
+
+    <!-- SPODNÍ ČÁST: 3 OKNA VEDLE SEBE -->
+    <div class="sub-apps-grid">
+      
+      <!-- 1. Dechové cvičení -->
+      <section class="sub-app-card breath-box">
+        <h2>Dechové cvičení</h2>
+        <div id="breath-display" role="status" aria-live="assertive" aria-atomic="true">
+          Připraven
+        </div>
+        <button id="start-breath-btn" class="btn btn-green" onclick="startDychani()">Spustit dýchání</button>
+      </section>
+
+      <!-- 2. Rychlá poznámka -->
+      <section class="sub-app-card note-box">
+        <h2>Rychlá poznámka</h2>
+        <label for="note-area" class="sr-only">Prostor pro vaši poznámku (ukládá se automaticky)</label>
+        <textarea id="note-area" placeholder="Sem začněte psát..."></textarea>
+        <div class="note-controls">
+          <button id="reset-note-btn" class="btn btn-red" onclick="smazatPoznamku()">Smazat vše</button>
+        </div>
+      </section>
+
+      <!-- 3. Náhodný tip -->
+      <section class="sub-app-card tip-box">
+        <h2>Tipy pro maséra</h2>
+        <div id="tip-display" role="region" aria-live="polite" aria-atomic="true">
+          <span class="tip-title" id="output-title">Načítám tip...</span>
+          <span class="tip-text" id="output-text"></span>
+        </div>
+        <button class="btn" onclick="generovatTip()">Další tip</button>
+      </section>
+
+    </div>
+  </main>
+
+  <script>
+    "use strict";
+
+    /* ==========================================
+       1. KALENDÁŘ - LOGIKA
+       ========================================== */
+    const MONTHS = [
+      "leden","únor","březen","duben","květen","červen",
+      "červenec","srpen","září","říjen","listopad","prosinec"
+    ];
+
+    const grid = document.getElementById("calendarGrid");
+    const monthLabel = document.getElementById("monthLabel");
+    const selectedDateText = document.getElementById("selectedDateText");
+    const srStatus = document.getElementById("srStatus");
+
+    const prevBtn = document.getElementById("prevMonthBtn");
+    const nextBtn = document.getElementById("nextMonthBtn");
+    const todayBtn = document.getElementById("todayBtn");
+
+    const dayButtons = [...grid.querySelectorAll(".day")];
+
+    let today = new Date();
+    let currentYear = today.getFullYear();
+    let currentMonth = today.getMonth();
+    let focusedIndex = 0;
+
+    function daysInMonth(year, month) {
+      return new Date(year, month + 1, 0).getDate();
+    }
+
+    function firstDayIndex(year, month) {
+      const jsDay = new Date(year, month, 1).getDay();
+      return jsDay === 0 ? 6 : jsDay - 1;
+    }
+
+    function formatFullDate(date) {
+      return `${date.getDate()}. ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
+    }
+
+    function renderCalendar(year, month) {
+      const totalDays = daysInMonth(year, month);
+      const startIndex = firstDayIndex(year, month);
+
+      monthLabel.textContent = `${MONTHS[month]} ${year}`;
+
+      dayButtons.forEach(btn => {
+        btn.textContent = "";
+        btn.disabled = true;
+        btn.className = "day";
+        btn.setAttribute("aria-label", "Prázdné pole");
+      });
+
+      for (let day = 1; day <= totalDays; day++) {
+        const index = startIndex + day - 1;
+        const btn = dayButtons[index];
+
+        btn.textContent = day;
+        btn.disabled = false;
+
+        const dateObj = new Date(year, month, day);
+        const label = formatFullDate(dateObj);
+
+        btn.setAttribute("aria-label", label);
+        btn.dataset.date = dateObj.toISOString();
+
+        if (
+          day === today.getDate() &&
+          month === today.getMonth() &&
+          year === today.getFullYear()
+        ) {
+          btn.classList.add("today");
+          focusedIndex = index;
+        }
+      }
+
+      setFocus(focusedIndex);
+    }
+
+    function setFocus(index) {
+      dayButtons.forEach(b => b.tabIndex = -1);
+
+      const btn = dayButtons[index];
+      if (btn && !btn.disabled) {
+        btn.tabIndex = 0;
+        btn.focus();
+        focusedIndex = index;
+        updateSelectedDay(btn);
+      }
+    }
+
+    function updateSelectedDay(btn) {
+      if (!btn || btn.disabled) return;
+
+      const date = new Date(btn.dataset.date);
+      const text = formatFullDate(date);
+
+      selectedDateText.textContent = text;
+      srStatus.textContent = `Vybrán den ${text}`;
+    }
+
+    grid.addEventListener("keydown", (e) => {
+      let newIndex = focusedIndex;
+
+      switch (e.key) {
+        case "ArrowRight": newIndex += 1; break;
+        case "ArrowLeft": newIndex -= 1; break;
+        case "ArrowDown": newIndex += 7; break;
+        case "ArrowUp": newIndex -= 7; break;
+        default: return;
+      }
+
+      e.preventDefault();
+
+      if (dayButtons[newIndex] && !dayButtons[newIndex].disabled) {
+        setFocus(newIndex);
+      }
+    });
+
+    dayButtons.forEach((btn, index) => {
+      btn.addEventListener("click", () => {
+        setFocus(index);
+      });
+    });
+
+    prevBtn.addEventListener("click", () => {
+      currentMonth--;
+      if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+      }
+      focusedIndex = 0;
+      renderCalendar(currentYear, currentMonth);
+    });
+
+    nextBtn.addEventListener("click", () => {
+      currentMonth++;
+      if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+      }
+      focusedIndex = 0;
+      renderCalendar(currentYear, currentMonth);
+    });
+
+    todayBtn.addEventListener("click", () => {
+      currentYear = today.getFullYear();
+      currentMonth = today.getMonth();
+      renderCalendar(currentYear, currentMonth);
+    });
+
+    /* ==========================================
+       2. DECHOVÉ CVIČENÍ - LOGIKA
+       ========================================== */
+    let breathInterval;
+    const breathDisplay = document.getElementById('breath-display');
+    const breathBtn = document.getElementById('start-breath-btn');
+
+    const faze = [
+      { text: "Nádech", time: 4000 },
+      { text: "Držet dech", time: 4000 },
+      { text: "Výdech", time: 4000 },
+      { text: "Pauza", time: 4000 }
+    ];
+
+    let aktualniFaze = 0;
+
+    function startDychani() {
+      if (breathInterval) {
+        clearInterval(breathInterval);
+        breathInterval = null;
+        breathDisplay.innerText = "Zastaveno";
+        breathBtn.innerText = "Spustit dýchání";
+        breathBtn.className = "btn btn-green";
+        return;
+      }
+
+      breathBtn.innerText = "Ukončit";
+      breathBtn.className = "btn btn-red";
+      cyklus();
+      breathInterval = setInterval(cyklus, 4000);
+    }
+
+    function cyklus() {
+      const f = faze[aktualniFaze];
+      breathDisplay.innerText = f.text;
+      aktualniFaze = (aktualniFaze + 1) % faze.length;
+    }
+
+    /* ==========================================
+       3. RYCHLÁ POZNÁMKA - LOGIKA
+       ========================================== */
+    const textarea = document.getElementById('note-area');
+
+    textarea.addEventListener('input', () => {
+      localStorage.setItem('mojePoznamka', textarea.value);
+    });
+
+    function smazatPoznamku() {
+      if (confirm("Opravdu chcete smazat celou poznámku?")) {
+        textarea.value = "";
+        localStorage.removeItem('mojePoznamka');
+        textarea.focus();
+      }
+    }
+
+    /* ==========================================
+       4. TIPY PRO MASÉRA - LOGIKA
+       ========================================== */
+    const databazeTipu = [
+      { title: "Jak jíst před masáží", text: "Nedávej si před prací velké jídlo.\nTrávení ti vezme energii, kterou potřebuješ na masáž.\n\nPokud víš, že budeš jíst víc, dej si aspoň 30 minut pauzu." },
+      { title: "Šetři palce", text: "Palce dostávají hodně zabrat.\nZkus použít masážní křížek nebo jinou pomůcku.\n\nDlouhodobě ti poděkují." },
+      { title: "Pivo před prací", text: "Ani nealkoholické pivo není ideální.\nMůže z tebe být cítit a klientovi to nemusí být příjemné.\n\nNech si ho až po práci." },
+      { title: "Kouření před masáží", text: "Cigareta před klientem není dobrý nápad.\nZápach zůstává na rukách i oblečení.\n\nKlient to pozná, i když si myslíš že ne." },
+      { title: "Protažení po masáži", text: "Po každé masáži se krátce protáhni.\nUvolníš svaly a připravíš se na další práci.\n\nStačí pár jednoduchých pohybů." },
+      { title: "Pitný režim", text: "Po každé masáži si dej pár loků vody.\nMasáže jsou fyzicky náročné.\n\nTělo potřebuje pravidelně doplňovat tekutiny." },
+      { title: "Přepínej ruce", text: "Nepoužívej pořád jednu ruku.\nZkus střídat pravou i levou.\n\nRozložíš zátěž a vydržíš déle." },
+      { title: "Pracuj z nohou", text: "Síla má jít z nohou a těžiště.\nNe jen z rukou.\n\nUšetříš si záda i energii." },
+      { title: "Výška lehátka", text: "Správná výška je základ.\nNízké lehátko ničí záda, vysoké ramena.\n\nNajdi si ideální nastavení." },
+      { title: "Dýchej", text: "Při práci nezadržuj dech.\nDýchej plynule a klidně.\n\nDodá ti to energii." },
+      { title: "Krátké pauzy", text: "I krátká pauza má smysl.\nZastav se, narovnej se, nadechni se.\n\nPomůže víc než si myslíš." },
+      { title: "Začni pomalu", text: "Na začátku dne nepřepal tempo.\nTělo se musí rozehřát.\n\nStejně jako u sportu." },
+      { title: "Vnímej svoje tělo", text: "Bolest není normální.\nKdyž tě něco bolí dlouhodobě, řeš to.\n\nIgnorování se ti vrátí." },
+      { title: "Teplé ruce", text: "Studené ruce jsou nepříjemné.\nPro klienta i pro tebe.\n\nPřed masáží je zahřej." },
+      { title: "Zápěstí", text: "Zápěstí dostávají zabrat.\nPravidelně je protahuj.\n\nPředejdeš problémům." },
+      { title: "Tlak bez síly", text: "Netlač silou svalů.\nPoužívej váhu těla.\n\nJe to efektivnější." },
+      { title: "Sleduj klienta", text: "Tělo klienta mluví.\nNapětí, dech, reakce.\n\nNauč se to vnímat." },
+      { title: "Plynulost", text: "Masáž by měla téct.\nNe trhané pohyby.\n\nRytmus je klíč." },
+      { title: "Regenerace", text: "Nezaponeň na sebe.\nMasáž, sauna, odpočinek.\n\nBez regenerace to nepůjde." },
+      { title: "Obuv", text: "Celý den stojíš.\nDobré boty dělají velký rozdíl.\n\nNepodceňuj to." },
+      { title: "Úspora pohybu", text: "Omez zbytečné pohyby.\nŠetři energii.\n\nJednodušší = lepší." },
+      { title: "Čistota", text: "Čisté prostředí budí důvěru.\nKlient to vnímá okamžitě.\n\nA ty taky." },
+      { title: "Buď přítomný", text: "Neřeš věci v hlavě.\nSoustřeď se na klienta.\n\nKvalita jde nahoru." },
+      { title: "Lokty", text: "Lokty jsou silný nástroj.\nPoužívej je citlivě.\n\nMůžou pomoct i ublížit." },
+      { title: "Plán dne", text: "Rozvrhni si klienty rozumně.\nBez pauz se zničíš.\n\nTempo je základ." },
+      { title: "Péče o ruce", text: "Suché ruce nejsou ideální.\nPoužívej krém mimo práci.\n\nZlepšíš komfort." },
+      { title: "Komunikace", text: "Ptej se klienta.\nKrátká otázka stačí.\n\nLepší než hádat." },
+      { title: "První dotek", text: "Začátek určuje dojem.\nBuď klidný a jistý.\n\nKlient to pozná hned." },
+      { title: "Učení", text: "Uč se postupně.\nNepřidávej všechno najednou.\n\nKvalita je důležitější než kvantita." },
+      { title: "Kvalita práce", text: "Radši méně klientů a kvalitně.\nNež jet jak stroj.\n\nTělo ti poděkuje." }
+    ];
+
+    let posledniIndex = -1;
+
+    function generovatTip() {
+      let nahodnyIndex;
+      do {
+        nahodnyIndex = Math.floor(Math.random() * databazeTipu.length);
+      } while (nahodnyIndex === posledniIndex);
+
+      posledniIndex = nahodnyIndex;
+      const tip = databazeTipu[nahodnyIndex];
+
+      document.getElementById('output-title').innerText = tip.title;
+      document.getElementById('output-text').innerText = tip.text;
+    }
+
+    /* ==========================================
+       INICIALIZACE PO NAČTENÍ STRÁNKY
+       ========================================== */
+    window.onload = () => {
+      // Start kalendáře
+      renderCalendar(currentYear, currentMonth);
+
+      // Načtení uložení pro poznámku
+      const ulozenaPoznamka = localStorage.getItem('mojePoznamka');
+      if (ulozenaPoznamka) {
+        textarea.value = ulozenaPoznamka;
+      }
+
+      // Načtení prvního tipu
+      generovatTip();
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,240 @@
+/* ================================
+   ZÁKLAD
+================================ */
+
+:root {
+  --bg-main: #121212;
+  --bg-panel: #1e1e1e;
+  --bg-accent: #2a2a2a;
+  --text-main: #ffffff;
+  --text-muted: #b0b0b0;
+  --focus: #00bcd4;
+  --primary: #2563eb;
+  --success: #16a34a;
+  --danger: #dc2626;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-main);
+  color: var(--text-main);
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+  text-align: center;
+}
+html {
+  scroll-behavior: smooth;
+}
+
+/* ================================
+   WELCOME (HLAVNÍ OBRAZOVKA)
+================================ */
+
+.welcome-container {
+  max-width: 700px;
+  padding: 2rem;
+  margin: 0 auto;
+
+  min-height: 75vh;              /* fullscreen */
+  display: flex;
+  flex-direction: column;
+  justify-content: center;        /* vertikální centrování */
+}
+
+/* Nadpis */
+.title {
+  font-size: 4rem;
+  font-weight: 900;
+  color: #facc15;
+  margin-bottom: 0.5rem;
+  text-shadow: 0 0 10px rgba(250, 204, 21, 0.3);
+}
+
+.subtitle {
+  font-size: 1.5rem;
+  color: #e5e5e5;
+  margin-bottom: 2.5rem;
+}
+
+/* Tlačítko */
+.enter-button {
+  display: inline-block;
+  background-color: #3b82f6;
+  color: #ffffff;
+  padding: 1rem 2rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  border-radius: 0.5rem;
+  text-decoration: none;
+  transition: 0.2s ease-in-out;
+  margin-bottom: 2.5rem;
+}
+
+.enter-button:hover {
+  background-color: #2563eb;
+  transform: translateY(-2px);
+}
+
+.enter-button:focus {
+  outline: 3px solid #facc15;
+  outline-offset: 4px;
+}
+
+/* Text */
+.intro-text p {
+  font-size: 1.125rem;
+  color: #cccccc;
+  line-height: 1.6;
+  margin-bottom: 1.2rem;
+}
+
+.time {
+  margin-top: 2rem;
+  font-size: 1.125rem;
+  color: #eaeaea;
+  opacity: 0.9;
+}
+
+/* ================================
+   ODDĚLENÍ SEKCÍ
+================================ */
+
+.divider {
+  margin: 2rem auto 1rem;
+  width: 60%;
+  border: none;
+  border-top: 1px solid #333;
+}
+
+/* ================================
+   PREZENTACE
+================================ */
+
+.container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+}
+
+/* Sekce */
+.section {
+  margin-top: 3rem;
+}
+
+.section h2 {
+  font-size: 1.6rem;
+  margin-bottom: 1rem;
+  color: var(--primary);
+}
+
+/* Boxy */
+.info-box {
+  background: var(--bg-panel);
+  border: 1px solid var(--bg-accent);
+  padding: 1.2rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+}
+
+.info-box.problem {
+  border-left: 4px solid var(--danger);
+}
+
+.info-box.solution {
+  border-left: 4px solid var(--success);
+}
+
+/* Tlačítka */
+.button {
+  display: inline-block;
+  background: var(--primary);
+  color: #fff;
+  padding: 0.8rem 1.4rem;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+  margin-top: 1rem;
+}
+
+.button:hover {
+  background: #1d4ed8;
+}
+
+/* Grid */
+.grid {
+  display: grid;
+  gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Footer */
+.footer {
+  text-align: center;
+  margin-top: 4rem;
+  padding: 2rem 0;
+  color: var(--text-muted);
+  border-top: 1px solid var(--bg-accent);
+}
+
+/* Fokus */
+a:focus,
+button:focus {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ================================
+   RESPONSIVE
+================================ */
+
+@media (max-width: 640px) {
+  .title {
+    font-size: 3rem;
+  }
+
+  .subtitle {
+    font-size: 1.25rem;
+  }
+
+  .enter-button {
+    font-size: 1.25rem;
+    padding: 0.8rem 1.5rem;
+  }
+
+  .intro-text p {
+    font-size: 1rem;
+  }
+}
+/* ================================
+   SCROLL ŠIPKA
+================================ */
+
+.scroll-hint {
+  display: block;
+  margin-top: 2rem;
+  font-size: 3rem;
+  text-decoration: none;
+  opacity: 0.9;
+
+  animation: bounce 1.5s infinite;
+  transition: transform 0.2s;
+}
+
+.scroll-hint:hover {
+  transform: scale(1.2);
+}
+
+/* animace */
+@keyframes bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(12px);
+  }
+}
